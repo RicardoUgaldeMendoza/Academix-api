@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academix v1.3 - Dashboard Académico</title>
+    <style>
+        /* --- ESTÉTICA MODERNA Y PANTALLA COMPLETA --- */
+        * { box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            font-size: 14px; 
+            background-color: #f0f2f5; 
+            margin: 0; 
+            padding: 0; /* Eliminamos el padding para usar todo el espacio */
+            color: #333; 
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .window-container { 
+            background: #FFFFFF; 
+            width: 100%; /* Ocupa todo el ancho */
+            flex-grow: 1; /* Se expande para llenar la pantalla */
+            display: flex;
+            flex-direction: column;
+            box-shadow: none; 
+            border: none;
+        }
+
+        .window-header { 
+            background: #2c3e50; 
+            padding: 15px 25px; 
+            color: #ecf0f1; 
+            font-weight: 600; 
+            border-bottom: 3px solid #3498db; 
+            display: flex; 
+            justify-content: space-between; 
+            font-size: 16px;
+        }
+        
+        /* --- NAVEGACIÓN --- */
+        .tabs-container { 
+            background-color: #ffffff; 
+            padding: 0 25px; 
+            border-bottom: 1px solid #dee2e6; 
+            display: flex;
+            gap: 10px;
+        }
+
+        .tab { 
+            background: transparent; 
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 15px 20px; 
+            color: #7f8c8d; 
+            cursor: pointer; 
+            font-weight: 600; 
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-size: 13px;
+        }
+
+        .tab:hover { color: #2c3e50; background: #f8f9fa; }
+
+        .tab.active { 
+            border-bottom: 3px solid #3498db; 
+            color: #3498db;
+            background: #fff;
+        }
+
+        /* --- CONTENIDO DINÁMICO --- */
+        .content-container { 
+            padding: 30px 50px; 
+            background-color: #ffffff;
+            flex-grow: 1;
+        }
+
+        .tab-content { display: none; width: 100%; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* --- TABLAS --- */
+        .classic-table { border-collapse: collapse; width: 100%; border: 1px solid #e9ecef; margin-top: 10px; }
+        .classic-table th { 
+            background: #f8f9fa; 
+            color: #2c3e50; 
+            padding: 15px; 
+            border-bottom: 2px solid #dee2e6; 
+            font-size: 12px; 
+            text-align: left; 
+        }
+        .classic-table td { padding: 15px; border-bottom: 1px solid #eee; }
+        .classic-table tr:hover { background-color: #f1f8ff; }
+
+        /* --- BOTONES --- */
+        .btn-action { 
+            font-size: 12px; 
+            font-weight: 600; 
+            padding: 8px 16px; 
+            background: #ffffff; 
+            border: 1px solid #ced4da; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            color: #495057;
+            transition: all 0.2s;
+        }
+        .btn-action:hover { background: #e9ecef; border-color: #adb5bd; }
+        
+        .btn-save { 
+            background: #3498db; 
+            color: white; 
+            border: none; 
+            padding: 12px 25px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn-save:hover { background: #2980b9; box-shadow: 0 4px 6px rgba(0,0,0,0.15); }
+        
+        /* --- FORMULARIOS --- */
+        .form-panel { 
+            max-width: 800px; /* Centramos un poco el formulario para que no se vea eterno */
+            background-color: #ffffff; 
+            padding: 0; 
+        }
+        .form-group { margin-bottom: 20px; display: flex; flex-direction: column; }
+        .form-group label { margin-bottom: 8px; font-weight: 600; color: #2c3e50; }
+        .form-group input { 
+            border: 1px solid #ced4da; 
+            padding: 12px; 
+            border-radius: 4px; 
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus { border-color: #3498db; outline: none; }
+        
+        .status-header { 
+            background: #f1f8ff; 
+            border-left: 5px solid #3498db; 
+            padding: 20px; 
+            margin-bottom: 30px; 
+            color: #2c3e50; 
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="window-container">
+    <div class="window-header">
+        <div>ACADEMIX MANAGEMENT SYSTEM</div>
+        <div style="font-weight: normal; font-size: 13px;">Panel Universitario</div>
+    </div>
+
+    <div class="tabs-container">
+        <div class="tab active" onclick="openTab(event, 'tab-alumnos')">Listado General</div>
+        <div id="tab-form-title" class="tab" onclick="openTab(event, 'tab-registro')">Gestión de Datos</div>
+        <div class="tab" onclick="openTab(event, 'tab-calif')">Reporte de Calificaciones</div>
+    </div>
+
+    <div class="content-container">
+        
+        <div id="tab-alumnos" class="tab-content active">
+            <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="margin:0; font-weight: 400; color: #7f8c8d;">Control de Estudiantes</h2>
+                <button class="btn-action" onclick="cargarAlumnos()">Sincronizar Datos</button>
+            </div>
+            <table class="classic-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>NOMBRE</th>
+                        <th>CORREO ELECTRÓNICO</th>
+                        <th>EDAD</th>
+                        <th>ACCIONES</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-cuerpo"></tbody>
+            </table>
+        </div>
+
+        <div id="tab-registro" class="tab-content">
+            <div class="form-panel">
+                <h2 id="form-titulo" style="margin-top: 0; color: #2c3e50;">Entrada de Información</h2>
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label>Nombre Completo:</label> <input type="text" id="nombre" placeholder="Nombre y Apellido">
+                </div>
+                <div class="form-group">
+                    <label>Correo Electrónico:</label> <input type="email" id="correo" placeholder="ejemplo@u.edu">
+                </div>
+                <div class="form-group">
+                    <label>Edad:</label> <input type="number" id="edad" placeholder="Edad">
+                </div>
+                <div style="margin-top: 20px;">
+                    <button class="btn-save" onclick="guardarAlumno()">GUARDAR CAMBIOS</button>
+                    <button class="btn-action" style="padding: 11px 25px" onclick="limpiarFormulario()">DESCARTAR</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-calif" class="tab-content">
+            <div class="status-header" id="info-alumno-calif">
+                Seleccione un estudiante desde el listado para visualizar sus Calificaciones.
+            </div>
+            <div id="seccion-calif" style="display:none;">
+                <div class="form-panel" style="margin-bottom: 30px; display: flex; gap: 20px; align-items: flex-end; border: 1px solid #eee; padding: 20px; border-radius: 8px;">
+                    <div class="form-group" style="margin-bottom:0; flex-grow:1">
+                        <label>Nombre de la Materia:</label> <input type="text" id="materia" style="width:100%">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0">
+                        <label>Calificación:</label> <input type="number" id="nota" style="width:100px">
+                    </div>
+                    <button class="btn-save" onclick="agregarNota()">AGREGAR</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="margin:0; color: #2c3e50;">HISTORIAL DE Calificaciones</h3>
+                    <div style="background: #34495e; color: white; padding: 10px 25px; border-radius: 4px; font-weight: bold; font-size: 18px;">
+                        PROMEDIO: <span id="promedio-valor">0.00</span>
+                    </div>
+                </div>
+                <table class="classic-table">
+                    <thead>
+                        <tr><th width="75%">MATERIA</th><th width="25%">RESULTADO</th></tr>
+                    </thead>
+                    <tbody id="tabla-calif-cuerpo"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:3000/api/alumnos';
+    let alumnoSeleccionadoId = null;
+
+    function openTab(evt, tabId) {
+        const contents = document.getElementsByClassName("tab-content");
+        for (let c of contents) c.classList.remove("active");
+        const tabs = document.getElementsByClassName("tab");
+        for (let t of tabs) t.classList.remove("active");
+        document.getElementById(tabId).classList.add("active");
+        if(evt) evt.currentTarget.classList.add("active");
+    }
+
+    async function cargarAlumnos() {
+        try {
+            const res = await fetch(API_URL);
+            const json = await res.json();
+            const cuerpo = document.getElementById('tabla-cuerpo');
+            cuerpo.innerHTML = '';
+            json.data.forEach(al => {
+                cuerpo.innerHTML += `
+                    <tr>
+                        <td style="color:#95a5a6">#${al.id}</td>
+                        <td style="font-weight: 600;">${al.nombre}</td>
+                        <td>${al.correo}</td>
+                        <td>${al.edad} años</td>
+                        <td>
+                            <button class="btn-action" onclick="prepararEdicion(${al.id}, '${al.nombre}', '${al.correo}', ${al.edad})">EDITAR</button>
+                            <button class="btn-action" onclick="verCalificaciones(${al.id}, '${al.nombre}')">Calif.</button>
+                            <button class="btn-action" style="color: #e74c3c; border-color: #fadbd8;" onclick="eliminarAlumno(${al.id})">ELIMINAR</button>
+                        </td>
+                    </tr>`;
+            });
+        } catch (e) { console.error(e); }
+    }
+
+    function prepararEdicion(id, nombre, correo, edad) {
+        document.getElementById('edit-id').value = id;
+        document.getElementById('nombre').value = nombre;
+        document.getElementById('correo').value = correo;
+        document.getElementById('edad').value = edad;
+        document.getElementById('form-titulo').innerText = "Editando Registro: " + nombre;
+        document.getElementById('tab-form-title').innerText = "EDITANDO";
+        openTab(null, 'tab-registro');
+        document.getElementById('tab-form-title').classList.add("active");
+    }
+
+    async function guardarAlumno() {
+        const id = document.getElementById('edit-id').value;
+        const data = {
+            nombre: document.getElementById('nombre').value,
+            correo: document.getElementById('correo').value,
+            edad: parseInt(document.getElementById('edad').value)
+        };
+        
+        const method = id ? 'PUT' : 'POST';
+        const url = id ? `${API_URL}/${id}` : API_URL;
+
+        const res = await fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+
+        if (res.ok) {
+            limpiarFormulario();
+            cargarAlumnos();
+            openTab(null, 'tab-alumnos');
+            document.querySelector('.tab:nth-child(1)').classList.add("active");
+        }
+    }
+
+    async function verCalificaciones(id, nombre) {
+        alumnoSeleccionadoId = id;
+        document.getElementById('info-alumno-calif').innerText = "Visualizando historial de: " + nombre.toUpperCase();
+        document.getElementById('seccion-calif').style.display = 'block';
+        openTab(null, 'tab-calif');
+        document.querySelectorAll('.tab')[2].classList.add("active");
+        
+        const resHist = await fetch(`${API_URL}/${id}/historial`);
+        const jsonHist = await resHist.json();
+        const resProm = await fetch(`${API_URL}/${id}/promedio`);
+        const jsonProm = await resProm.json();
+
+        const cuerpo = document.getElementById('tabla-calif-cuerpo');
+        cuerpo.innerHTML = '';
+        jsonHist.data.forEach(c => {
+            cuerpo.innerHTML += `<tr><td>${c.materia.toUpperCase()}</td><td style="font-weight:bold; color:#2980b9">${c.calificacion}</td></tr>`;
+        });
+        document.getElementById('promedio-valor').innerText = parseFloat(jsonProm.data.promedio || 0).toFixed(2);
+    }
+
+    async function agregarNota() {
+        const materia = document.getElementById('materia').value;
+        const calificacion = document.getElementById('nota').value;
+        if(!materia || !calificacion) return;
+        
+        await fetch(`${API_URL}/${alumnoSeleccionadoId}/calificaciones`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ materia, calificacion })
+        });
+        
+        verCalificaciones(alumnoSeleccionadoId, document.getElementById('info-alumno-calif').innerText.replace("Visualizando historial de: ", ""));
+        document.getElementById('materia').value = '';
+        document.getElementById('nota').value = '';
+    }
+
+    async function eliminarAlumno(id) {
+        if(confirm('¿Confirmar eliminación permanente?')) {
+            await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            cargarAlumnos();
+        }
+    }
+
+    function limpiarFormulario() {
+        document.getElementById('edit-id').value = '';
+        document.getElementById('nombre').value = '';
+        document.getElementById('correo').value = '';
+        document.getElementById('edad').value = '';
+        document.getElementById('form-titulo').innerText = "Entrada de Información";
+        document.getElementById('tab-form-title').innerText = "GESTIÓN DE DATOS";
+    }
+
+    window.onload = cargarAlumnos;
+</script>
+</body>
+</html>
